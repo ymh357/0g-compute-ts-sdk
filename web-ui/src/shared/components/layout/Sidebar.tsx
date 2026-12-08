@@ -5,6 +5,7 @@ import { MessageSquare, Wallet, type LucideIcon } from "lucide-react";
 
 import { cn } from "@/lib/utils";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+import { SidebarView } from './SidebarView'
 
 interface SidebarLink {
   href: string;
@@ -24,11 +25,7 @@ export function Sidebar() {
     return pathname === href || pathname.startsWith(href + "/");
   };
 
-  return (
-    <aside className="fixed inset-y-0 left-0 z-10 hidden w-14 flex-col border-r border-border bg-card sm:flex">
-      <nav className="flex flex-col items-center gap-3 px-2 sm:py-5">
-        <TooltipProvider>
-          {links.map(({ href, label, icon: Icon }) => (
+  const content: import('react').JSX.Element[] = links.map(({ href, label, icon: Icon }) => (
             <Tooltip key={href}>
               <TooltipTrigger asChild>
                 {/* Use native <a> tag instead of Next.js Link to avoid RSC .txt navigation issues in static export */}
@@ -47,11 +44,8 @@ export function Sidebar() {
                 {label}
               </TooltipContent>
             </Tooltip>
-          ))}
-        </TooltipProvider>
-      </nav>
-    </aside>
-  );
+          ))
+  return <SidebarView content={content} />
 }
 
 export { Sidebar as default };

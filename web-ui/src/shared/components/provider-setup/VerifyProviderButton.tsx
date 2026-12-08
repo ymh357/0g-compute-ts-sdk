@@ -1,11 +1,12 @@
 "use client"
 
-import * as React from "react"
+import "react"
 import { useState } from "react"
 import { useBrokerOperations } from "@/shared/hooks/useBrokerOperations"
-import { Button } from "@/components/ui/button"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import { Loader2, ShieldCheck, ShieldAlert, AlertCircle } from "lucide-react"
+import "@/components/ui/button"
+import "@/components/ui/alert"
+import "lucide-react"
+import { VerifyProviderButtonView } from './VerifyProviderButtonView'
 
 interface VerifyProviderButtonProps {
   /** Provider address */
@@ -99,69 +100,5 @@ export function VerifyProviderButton({
     }
   }
 
-  return (
-    <div className="space-y-3">
-      {/* Verify Button */}
-      <Button
-        onClick={handleVerify}
-        disabled={isVerifying}
-        variant={variant}
-        size={size}
-        className="w-full"
-      >
-        {isVerifying ? (
-          <>
-            <Loader2 className="h-4 w-4 animate-spin mr-2" />
-            Verifying...
-          </>
-        ) : (
-          <>
-            <ShieldCheck className="h-4 w-4 mr-2" />
-            {buttonText}
-          </>
-        )}
-      </Button>
-
-      {/* Verification Info */}
-      <p className="text-xs text-gray-600">
-        Verifies provider reliability by checking TEE (Trusted Execution Environment) quote
-      </p>
-
-      {/* Success Result */}
-      {verificationResult?.success && (
-        <Alert className="bg-green-50 border-green-200">
-          <ShieldCheck className="h-4 w-4 text-green-600" />
-          <AlertDescription className="text-xs text-green-800">
-            <p className="font-medium mb-1">Provider is verified and reliable</p>
-            {verificationResult.report && (
-              <p className="text-green-700">
-                TEE quote validated successfully
-              </p>
-            )}
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Failure Result */}
-      {verificationResult && !verificationResult.success && (
-        <Alert className="bg-red-50 border-red-200">
-          <ShieldAlert className="h-4 w-4 text-red-600" />
-          <AlertDescription className="text-xs text-red-800">
-            <p className="font-medium mb-1">Verification failed</p>
-            {verificationResult.error && (
-              <p className="text-red-700">{verificationResult.error}</p>
-            )}
-          </AlertDescription>
-        </Alert>
-      )}
-
-      {/* Warning Notice */}
-      <Alert className="bg-amber-50 border-amber-200">
-        <AlertCircle className="h-4 w-4 text-amber-500" />
-        <AlertDescription className="text-xs text-amber-800">
-          Always verify providers before transferring funds to ensure service reliability
-        </AlertDescription>
-      </Alert>
-    </div>
-  )
+  return <VerifyProviderButtonView handleVerify={handleVerify} isVerifying={isVerifying} variant={variant} size={size} buttonText={buttonText} verificationResult={verificationResult} />
 }

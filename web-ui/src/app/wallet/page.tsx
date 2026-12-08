@@ -4,14 +4,17 @@ import React, { useState, useEffect, useMemo, Suspense } from "react";
 import { useAccount, useChainId } from 'wagmi';
 import { useBroker } from '@/shared/providers/BrokerProvider';
 import { useSearchParams } from 'next/navigation';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { StateDisplay } from '@/components/ui/state-display';
-import { BalanceCard, AddFundsForm, WithdrawDialog, FundDistribution } from './components';
+import '@/components/ui/tabs'
+import '@/components/ui/state-display'
+import './components'
 import { TransactionHistory, useTransactionHistory } from './components/TransactionHistory';
-import { Loader2 } from 'lucide-react';
+import 'lucide-react'
 import { formatNumber } from '@/shared/utils/formatNumber';
 import { useToast } from '@/hooks/use-toast';
 import { zgMainnet, zgTestnet } from '@/shared/config/wagmi';
+import { LedgerContentView2 } from './LedgerContentView2'
+import { LedgerContentView } from './LedgerContentView'
+import { LedgerPageView } from './LedgerPageView'
 
 function LedgerContent() {
   const { isConnected, address } = useAccount();
@@ -242,69 +245,11 @@ function LedgerContent() {
   };
 
   if (!isConnected) {
-    return (
-      <div className="w-full">
-        <StateDisplay type="wallet-disconnected" />
-      </div>
-    );
+    return <LedgerContentView2 />
   }
 
-  return (
-    <div className="w-full">
-      {/* Header */}
-      <div className="mb-6">
-        <div className="flex items-center gap-3 mb-2">
-          <div className="w-10 h-10 rounded-xl bg-gradient-brand flex items-center justify-center">
-            <svg className="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z" />
-            </svg>
-          </div>
-          <div>
-            <h1 className="text-xl font-semibold text-foreground">Account</h1>
-            <p className="text-sm text-muted-foreground">Manage your balance and funds</p>
-          </div>
-        </div>
-      </div>
-
-      <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'overview' | 'detail' | 'history')}>
-        <div className="bg-card rounded-t-xl border border-border">
-          <div className="flex border-b border-border">
-            <TabsList className="bg-transparent p-0 h-auto">
-              <TabsTrigger
-                value="overview"
-                className="px-6 py-4 font-medium text-sm rounded-none border-b-2 border-transparent transition-all relative data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-card data-[state=active]:shadow-none text-muted-foreground hover:text-foreground hover:bg-secondary"
-              >
-                Overview
-              </TabsTrigger>
-              <TabsTrigger
-                value="detail"
-                className="px-6 py-4 font-medium text-sm rounded-none border-b-2 border-transparent transition-all relative data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-card data-[state=active]:shadow-none text-muted-foreground hover:text-foreground hover:bg-secondary"
-              >
-                Fund Distribution
-              </TabsTrigger>
-              <TabsTrigger
-                value="history"
-                className="px-6 py-4 font-medium text-sm rounded-none border-b-2 border-transparent transition-all relative data-[state=active]:border-primary data-[state=active]:text-primary data-[state=active]:bg-card data-[state=active]:shadow-none text-muted-foreground hover:text-foreground hover:bg-secondary"
-              >
-                History
-              </TabsTrigger>
-            </TabsList>
-          </div>
-        </div>
-
-        <div className="bg-card rounded-b-xl border border-border border-t-0 p-6">
-            <TabsContent value="overview" className="mt-0 space-y-6">
-              {/* Total Balance Section */}
-              <BalanceCard
-                title="Total Balance"
-                amount={formatNumber(displayLedgerInfo.totalBalance)}
-                isLoading={isInitializing}
-              />
-
-              {/* Add Funds Section - Now self-contained */}
-              <AddFundsForm
-                depositFund={depositFund}
-                onSuccess={(amount) => {
+  const amount2: string = formatNumber(displayLedgerInfo.totalBalance)
+  const onSuccess2: (amount: number) => void = (amount) => {
                   addTransaction({
                     type: 'deposit',
                     amount: String(amount),
@@ -312,54 +257,14 @@ function LedgerContent() {
                     description: `Deposited ${amount} 0G to account`,
                   });
                   refreshLedgerInfo();
-                }}
-              />
-            </TabsContent>
-
-            <TabsContent value="detail" className="mt-0">
-              <FundDistribution
-                ledgerInfo={displayLedgerInfo}
-                onWithdraw={() => setShowWithdrawModal(true)}
-                onRetrieveAll={handleRetrieveAll}
-                onRetrieveInference={handleRetrieveInference}
-                onRetrieveFineTuning={handleRetrieveFineTuning}
-                isRetrievingAll={isRetrievingAll}
-                isRetrievingInference={isRetrieving.inference || false}
-                isRetrievingFineTuning={isRetrieving['fine-tuning'] || false}
-                expandedRefunds={expandedRefunds}
-                onToggleRefund={toggleRefundDetails}
-                refundDetails={refundDetails}
-                loadingRefunds={loadingRefunds}
-                onRetrieveProvider={handleRetrieveProvider}
-                retrievingProviders={retrievingProviders}
-                onRefreshRefund={fetchRefundDetails}
-                formatTime={formatTime}
-              />
-            </TabsContent>
-
-            <TabsContent value="history" className="mt-0">
-              <TransactionHistory
-                transactions={transactions}
-                isLoading={txLoading}
-                onRefresh={refreshTransactions}
-                explorerBaseUrl={explorerBaseUrl}
-              />
-            </TabsContent>
-        </div>
-      </Tabs>
-
-      {/* Withdraw Dialog - Now self-contained */}
-      <WithdrawDialog
-        isOpen={showWithdrawModal}
-        onClose={() => setShowWithdrawModal(false)}
-        availableBalance={displayLedgerInfo.availableBalance}
-        totalBalance={displayLedgerInfo.totalBalance}
-        lockedBalance={displayLedgerInfo.locked}
-        refund={(amount) => {
+                }
+  const onWithdraw2: () => void = () => setShowWithdrawModal(true)
+  const onClose2: () => void = () => setShowWithdrawModal(false)
+  const refund2: (amount: number) => Promise<void> = (amount) => {
           if (!broker) throw new Error('Broker not initialized');
           return broker.ledger.refund(amount);
-        }}
-        onSuccess={(amount) => {
+        }
+  const onSuccess3: (amount: number) => void = (amount) => {
           addTransaction({
             type: 'retrieve',
             amount: String(amount),
@@ -367,21 +272,11 @@ function LedgerContent() {
             description: `Withdrew ${amount} 0G to wallet`,
           });
           refreshLedgerInfo();
-        }}
-        onDeleteSuccess={() => window.location.href = '/'}
-      />
-    </div>
-  );
+        }
+  const onDeleteSuccess2: () => string = () => window.location.href = '/'
+  return <LedgerContentView activeTab={activeTab} setActiveTab={setActiveTab} isInitializing={isInitializing} depositFund={depositFund} displayLedgerInfo={displayLedgerInfo} handleRetrieveAll={handleRetrieveAll} handleRetrieveInference={handleRetrieveInference} handleRetrieveFineTuning={handleRetrieveFineTuning} isRetrievingAll={isRetrievingAll} isRetrieving={isRetrieving} expandedRefunds={expandedRefunds} toggleRefundDetails={toggleRefundDetails} refundDetails={refundDetails} loadingRefunds={loadingRefunds} handleRetrieveProvider={handleRetrieveProvider} retrievingProviders={retrievingProviders} fetchRefundDetails={fetchRefundDetails} formatTime={formatTime} transactions={transactions} txLoading={txLoading} refreshTransactions={refreshTransactions} explorerBaseUrl={explorerBaseUrl} showWithdrawModal={showWithdrawModal} amount2={amount2} onSuccess2={onSuccess2} onWithdraw2={onWithdraw2} onClose2={onClose2} refund2={refund2} onSuccess3={onSuccess3} onDeleteSuccess2={onDeleteSuccess2} />
 }
 
 export default function LedgerPage() {
-  return (
-    <Suspense fallback={
-      <div className="w-full flex items-center justify-center p-8">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-      </div>
-    }>
-      <LedgerContent />
-    </Suspense>
-  );
+  return <LedgerPageView LedgerContent={LedgerContent} />
 }

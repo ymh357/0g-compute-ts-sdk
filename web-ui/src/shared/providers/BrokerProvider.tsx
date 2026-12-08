@@ -10,9 +10,10 @@ import { APP_CONSTANTS } from '../constants/app'
 import { errorHandler } from '../utils/errorHandling'
 import { neuronToA0giString } from '../utils/currency'
 import { clearChainCache, setCurrentChainInCache } from '../utils/chainCache'
-import { zgMainnet, zgTestnet } from '../config/wagmi'
+import '../config/wagmi'
 import { useChainRestore } from '../hooks/useChainRestore'
 import { useReadOnlyBroker } from '../hooks/useReadOnlyBroker'
+import { BrokerProviderView } from './BrokerProviderView'
 
 interface InferenceInfo {
     provider: string
@@ -383,9 +384,5 @@ export function BrokerProvider({ children }: { children: React.ReactNode }) {
     }), [broker, readOnlyBroker, isInitializing, error, ledgerInfo,
          initializeBroker, refreshLedgerInfo, addLedger, depositFund])
 
-    return (
-        <BrokerContext.Provider value={value}>
-            {children}
-        </BrokerContext.Provider>
-    )
+    return <BrokerProviderView BrokerContext={BrokerContext} value={value} viewChildren={children} />
 }

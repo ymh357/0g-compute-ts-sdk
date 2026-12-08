@@ -1,10 +1,11 @@
 'use client'
 
-import * as React from 'react'
+import 'react'
+import type * as React from 'react'
 import { useAccount } from 'wagmi'
 import { ConnectButton } from '@rainbow-me/rainbowkit'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import '@/components/ui/card'
 import {
     Wallet,
     Coins,
@@ -16,6 +17,8 @@ import {
     ArrowRight
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
+import { OnboardingFlowView2 } from './OnboardingFlowView2'
+import { OnboardingFlowView } from './OnboardingFlowView'
 
 interface OnboardingStep {
     id: number
@@ -134,47 +137,10 @@ export function OnboardingFlow({
 
     // If user has completed onboarding, show a minimal view
     if (isConnected && hasBalance && hasProvider) {
-        return (
-            <Card className={cn("bg-gradient-subtle border-primary/20", className)}>
-                <CardContent className="p-6">
-                    <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-3">
-                            <div className="w-10 h-10 rounded-full bg-green-100 flex items-center justify-center">
-                                <Check className="h-5 w-5 text-green-600" />
-                            </div>
-                            <div>
-                                <h3 className="font-semibold text-foreground">You&apos;re all set!</h3>
-                                <p className="text-sm text-muted-foreground">Ready to use decentralized AI services</p>
-                            </div>
-                        </div>
-                        <Button
-                            onClick={onStartChatClick}
-                            variant="gradient"
-                        >
-                            <MessageSquare className="h-4 w-4 mr-2" />
-                            Go to Chat
-                            <ArrowRight className="h-4 w-4 ml-2" />
-                        </Button>
-                    </div>
-                </CardContent>
-            </Card>
-        )
+        return <OnboardingFlowView2 className={className} onStartChatClick={onStartChatClick} />
     }
 
-    return (
-        <Card className={cn("border-border", className)}>
-            <CardHeader className="pb-4">
-                <CardTitle className="text-lg flex items-center gap-2">
-                    <Sparkles className="h-5 w-5 text-primary" />
-                    Get Started with 0G Compute
-                </CardTitle>
-                <CardDescription>
-                    Complete these steps to start using decentralized AI
-                </CardDescription>
-            </CardHeader>
-            <CardContent>
-                <div className="space-y-3">
-                    {steps.map((step, index) => (
+    const content: import('react').JSX.Element[] = steps.map((step, index) => (
                         <div
                             key={step.id}
                             className={cn(
@@ -241,25 +207,8 @@ export function OnboardingFlow({
                                 <ChevronRight className="h-5 w-5 text-muted-foreground/50 flex-shrink-0" />
                             )}
                         </div>
-                    ))}
-                </div>
-
-                {/* Progress indicator */}
-                <div className="mt-6 pt-4 border-t border-border">
-                    <div className="flex items-center justify-between text-sm text-muted-foreground mb-2">
-                        <span>Progress</span>
-                        <span className="font-mono">{Math.round(((currentStep - 1) / 4) * 100)}%</span>
-                    </div>
-                    <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                        <div
-                            className="bg-gradient-brand h-2 rounded-full transition-all duration-500"
-                            style={{ width: `${((currentStep - 1) / 4) * 100}%` }}
-                        />
-                    </div>
-                </div>
-            </CardContent>
-        </Card>
-    )
+                    ))
+    return <OnboardingFlowView className={className} currentStep={currentStep} content={content} />
 }
 
 // Compact version for showing in sidebar or header

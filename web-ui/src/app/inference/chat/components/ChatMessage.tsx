@@ -1,7 +1,9 @@
-import React from 'react';
-import ReactMarkdown from 'react-markdown';
+import 'react'
+import type React from 'react'
+import 'react-markdown'
 import type { Message } from '../../../../shared/types/broker';
 import { APP_CONSTANTS } from '../../../../shared/constants/app';
+import { ChatMessageView } from './ChatMessageView'
 
 interface ChatMessageProps {
   message: Message;
@@ -69,78 +71,19 @@ export const ChatMessage: React.FC<ChatMessageProps> = ({
     return null;
   };
 
-  return (
-    <div
-      className={`flex ${
-        message.role === "user" ? "justify-end" : "justify-start"
-      } mb-4`}
-    >
-      <div
-        className={`max-w-[85%] sm:max-w-[70%] p-3 rounded-lg ${
-          message.role === "user"
-            ? "bg-purple-600 text-white"
-            : "bg-gray-100 text-gray-900"
-        }`}
-      >
-        <ReactMarkdown>
-          {message.content}
-        </ReactMarkdown>
-        
-        {message.role === "assistant" && (
-          <div className="mt-2 text-xs">
-            <div className="flex items-center justify-between">
-              <span className="text-gray-500 whitespace-nowrap">
-                {new Date(message.timestamp || Date.now()).toLocaleTimeString()}
-              </span>
-              
-              {(() => {
+  const content2: (string) | undefined = (message.role === "assistant") ? (new Date(message.timestamp || Date.now()).toLocaleTimeString()) : undefined
+  const content3: (import('react').JSX.Element | null) | undefined = (message.role === "assistant") ? ((() => {
                 const status = getVerificationStatus(message);
                 return status ? (
                   <span className={status.className}>{status.text}</span>
                 ) : null;
-              })()}
-            </div>
-            
-            {/* Verification Controls */}
-            <div className="flex flex-wrap gap-1 mt-2">
-              {shouldShowVerificationButton(message) && (
-                <button
-                  onClick={() => onVerify?.(message.chatId!)}
-                  className="px-2 py-1 text-xs bg-purple-500 text-white rounded hover:bg-purple-600"
-                >
-                  Verify
-                </button>
-              )}
-              
-              {shouldShowAcknowledgeButton(message) && (
-                <button
-                  onClick={() => onAcknowledge?.(message.chatId!)}
-                  className="px-2 py-1 text-xs bg-green-500 text-white rounded hover:bg-green-600"
-                >
-                  Acknowledge
-                </button>
-              )}
-              
-              {shouldShowDisputeButton(message) && (
-                <>
-                  <button
-                    onClick={() => onDispute?.(message.chatId!)}
-                    className="px-2 py-1 text-xs bg-red-500 text-white rounded hover:bg-red-600"
-                  >
-                    Dispute
-                  </button>
-                  <button
-                    onClick={() => onWithdrawFee?.(message.chatId!)}
-                    className="px-2 py-1 text-xs bg-gray-500 text-white rounded hover:bg-gray-600"
-                  >
-                    Withdraw Fee
-                  </button>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
+              })()) : undefined
+  const condition: (boolean) | undefined = (message.role === "assistant") ? (shouldShowVerificationButton(message)) : undefined
+  const onClick2: (() => undefined | void) | undefined = (message.role === "assistant") && (condition) ? (() => onVerify?.(message.chatId!)) : undefined
+  const condition2: (boolean) | undefined = (message.role === "assistant") ? (shouldShowAcknowledgeButton(message)) : undefined
+  const onClick3: (() => undefined | void) | undefined = (message.role === "assistant") && (condition2) ? (() => onAcknowledge?.(message.chatId!)) : undefined
+  const condition3: (boolean) | undefined = (message.role === "assistant") ? (shouldShowDisputeButton(message)) : undefined
+  const onClick4: (() => undefined | void) | undefined = (message.role === "assistant") && (condition3) ? (() => onDispute?.(message.chatId!)) : undefined
+  const onClick5: (() => undefined | void) | undefined = (message.role === "assistant") && (condition3) ? (() => onWithdrawFee?.(message.chatId!)) : undefined
+  return <ChatMessageView message={message} content2={content2} content3={content3} condition={condition} onClick2={onClick2} condition2={condition2} onClick3={onClick3} condition3={condition3} onClick4={onClick4} onClick5={onClick5} />
 };

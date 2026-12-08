@@ -2,34 +2,24 @@
 
 import * as React from 'react'
 import { useState, useMemo } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import {
-    Tooltip,
-    TooltipContent,
-    TooltipProvider,
-    TooltipTrigger,
-} from '@/components/ui/tooltip'
-import {
-    ArrowDownCircle,
-    ArrowUpCircle,
-    ArrowRightCircle,
-    Clock,
-    RefreshCw,
-    ChevronDown,
-    ChevronUp,
-    ExternalLink,
-    Filter,
-} from 'lucide-react'
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
-import { cn } from '@/lib/utils'
+import '@/components/ui/card'
+import '@/components/ui/button'
+import '@/components/ui/badge'
+import '@/components/ui/tooltip'
+import 'lucide-react'
+import '@/components/ui/dropdown-menu'
+import '@/lib/utils'
 import { formatNumber } from '@/shared/utils/formatNumber'
+import { TransactionIconView2 } from './TransactionIconView2'
+import { TransactionIconView3 } from './TransactionIconView3'
+import { TransactionIconView4 } from './TransactionIconView4'
+import { TransactionIconView } from './TransactionIconView'
+import { TransactionBadgeView } from './TransactionBadgeView'
+import { StatusBadgeView2 } from './StatusBadgeView2'
+import { StatusBadgeView3 } from './StatusBadgeView3'
+import { StatusBadgeView } from './StatusBadgeView'
+import { TransactionItemView } from './TransactionItemView'
+import { TransactionHistoryView } from './TransactionHistoryView'
 
 export type TransactionType = 'deposit' | 'transfer' | 'retrieve' | 'usage'
 
@@ -75,13 +65,13 @@ function getTimeGroup(timestamp: number): TimeGroup {
 function TransactionIcon({ type }: { type: TransactionType }) {
     switch (type) {
         case 'deposit':
-            return <ArrowDownCircle className="h-5 w-5 text-green-600" />
+            return <TransactionIconView2 />
         case 'transfer':
-            return <ArrowRightCircle className="h-5 w-5 text-blue-600" />
+            return <TransactionIconView3 />
         case 'retrieve':
-            return <ArrowUpCircle className="h-5 w-5 text-orange-600" />
+            return <TransactionIconView4 />
         case 'usage':
-            return <Clock className="h-5 w-5 text-purple-600" />
+            return <TransactionIconView />
         default:
             return null
     }
@@ -97,33 +87,17 @@ function TransactionBadge({ type }: { type: TransactionType }) {
 
     const variant = variants[type]
 
-    return (
-        <Badge className={cn(variant.bg, variant.text, 'hover:' + variant.bg, 'border-0 px-2 py-0.5 text-xs')}>
-            {variant.label}
-        </Badge>
-    )
+    return <TransactionBadgeView variant={variant} />
 }
 
 function StatusBadge({ status }: { status: Transaction['status'] }) {
     switch (status) {
         case 'completed':
-            return (
-                <Badge className="bg-green-100 text-green-800 hover:bg-green-100 border-0 px-1.5 py-0.5 text-xs">
-                    Completed
-                </Badge>
-            )
+            return <StatusBadgeView2 />
         case 'pending':
-            return (
-                <Badge className="bg-yellow-100 text-yellow-800 hover:bg-yellow-100 border-0 px-1.5 py-0.5 text-xs">
-                    Pending
-                </Badge>
-            )
+            return <StatusBadgeView3 />
         case 'failed':
-            return (
-                <Badge className="bg-red-100 text-red-800 hover:bg-red-100 border-0 px-1.5 py-0.5 text-xs">
-                    Failed
-                </Badge>
-            )
+            return <StatusBadgeView />
     }
 }
 
@@ -137,58 +111,9 @@ function TransactionItem({
     const isPositive = transaction.type === 'deposit' || transaction.type === 'retrieve'
     const formattedDate = new Date(transaction.timestamp).toLocaleString()
 
-    return (
-        <div className="flex items-start gap-3 py-3 px-4 hover:bg-gray-50 rounded-lg transition-colors">
-            {/* Icon */}
-            <div className="flex-shrink-0 mt-0.5">
-                <TransactionIcon type={transaction.type} />
-            </div>
-
-            {/* Details */}
-            <div className="flex-1 min-w-0">
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
-                    <TransactionBadge type={transaction.type} />
-                    <StatusBadge status={transaction.status} />
-                </div>
-
-                <div className="text-sm text-gray-900 mb-1">
-                    {transaction.description || getDefaultDescription(transaction)}
-                </div>
-
-                <div className="flex items-center gap-2 text-xs text-gray-500">
-                    <span>{formattedDate}</span>
-                    {transaction.providerName && (
-                        <>
-                            <span>•</span>
-                            <span>Provider: {transaction.providerName}</span>
-                        </>
-                    )}
-                    {transaction.txHash && explorerBaseUrl && (
-                        <>
-                            <span>•</span>
-                            <a
-                                href={`${explorerBaseUrl}/tx/${transaction.txHash}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="flex items-center gap-1 text-purple-600 hover:text-purple-700"
-                            >
-                                <span>View Tx</span>
-                                <ExternalLink className="h-3 w-3" />
-                            </a>
-                        </>
-                    )}
-                </div>
-            </div>
-
-            {/* Amount */}
-            <div className={cn(
-                "flex-shrink-0 text-right font-medium",
-                isPositive ? "text-green-600" : "text-gray-900"
-            )}>
-                <span>{isPositive ? '+' : '-'}{formatNumber(transaction.amount)} 0G</span>
-            </div>
-        </div>
-    )
+    const content: string = transaction.description || getDefaultDescription(transaction)
+    const content2: string = formatNumber(transaction.amount)
+    return <TransactionItemView TransactionIcon={TransactionIcon} transaction={transaction} TransactionBadge={TransactionBadge} StatusBadge={StatusBadge} formattedDate={formattedDate} explorerBaseUrl={explorerBaseUrl} isPositive={isPositive} content={content} content2={content2} />
 }
 
 function getDefaultDescription(transaction: Transaction): string {
@@ -258,98 +183,9 @@ export function TransactionHistory({
         { value: 'usage', label: 'Usage' },
     ]
 
-    return (
-        <TooltipProvider>
-            <Card>
-                <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                        <button
-                            onClick={() => setIsExpanded(!isExpanded)}
-                            className="flex items-center gap-2 hover:text-purple-600 transition-colors"
-                        >
-                            <CardTitle className="text-base">Transaction History</CardTitle>
-                            {isExpanded ? (
-                                <ChevronUp className="h-4 w-4" />
-                            ) : (
-                                <ChevronDown className="h-4 w-4" />
-                            )}
-                        </button>
-
-                        <div className="flex items-center gap-2">
-                            {/* Filter Dropdown */}
-                            <DropdownMenu>
-                                <DropdownMenuTrigger asChild>
-                                    <Button variant="outline" size="sm" className="h-8">
-                                        <Filter className="h-3.5 w-3.5 mr-1.5" />
-                                        {filterOptions.find(f => f.value === filter)?.label}
-                                    </Button>
-                                </DropdownMenuTrigger>
-                                <DropdownMenuContent align="end">
-                                    {filterOptions.map(option => (
-                                        <DropdownMenuItem
-                                            key={option.value}
-                                            onClick={() => setFilter(option.value)}
-                                            className={cn(
-                                                filter === option.value && 'bg-purple-50 text-purple-600'
-                                            )}
-                                        >
-                                            {option.label}
-                                        </DropdownMenuItem>
-                                    ))}
-                                </DropdownMenuContent>
-                            </DropdownMenu>
-
-                            {/* Refresh Button */}
-                            {onRefresh && (
-                                <Tooltip>
-                                    <TooltipTrigger asChild>
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            className="h-8 w-8 p-0"
-                                            onClick={onRefresh}
-                                            disabled={isLoading}
-                                        >
-                                            <RefreshCw className={cn(
-                                                "h-4 w-4",
-                                                isLoading && "animate-spin"
-                                            )} />
-                                        </Button>
-                                    </TooltipTrigger>
-                                    <TooltipContent>
-                                        <p>Refresh transactions</p>
-                                    </TooltipContent>
-                                </Tooltip>
-                            )}
-                        </div>
-                    </div>
-                </CardHeader>
-
-                {isExpanded && (
-                    <CardContent className="pt-0">
-                        {isLoading ? (
-                            <div className="flex items-center justify-center py-8 text-gray-500">
-                                <RefreshCw className="h-5 w-5 animate-spin mr-2" />
-                                Loading transactions...
-                            </div>
-                        ) : filteredTransactions.length === 0 ? (
-                            <div className="text-center py-8 text-gray-500">
-                                <Clock className="h-8 w-8 mx-auto mb-2 text-gray-300" />
-                                <p className="text-sm">No transactions found</p>
-                                {filter !== 'all' && (
-                                    <Button
-                                        variant="link"
-                                        size="sm"
-                                        onClick={() => setFilter('all')}
-                                        className="mt-2"
-                                    >
-                                        Show all transactions
-                                    </Button>
-                                )}
-                            </div>
-                        ) : (
-                            <div className="space-y-4 max-h-96 overflow-y-auto">
-                                {TIME_GROUP_ORDER.map(group => {
+    const onClick2: () => void = () => setIsExpanded(!isExpanded)
+    const onClick3: (() => void) | undefined = (isExpanded) && !(isLoading) && (filteredTransactions.length === 0) && (filter !== 'all') ? (() => setFilter('all')) : undefined
+    const content3: ((import('react').JSX.Element | null)[]) | undefined = (isExpanded) && !(isLoading) && !(filteredTransactions.length === 0) ? (TIME_GROUP_ORDER.map(group => {
                                     const groupTransactions = groupedTransactions[group]
                                     if (groupTransactions.length === 0) return null
 
@@ -369,14 +205,8 @@ export function TransactionHistory({
                                             </div>
                                         </div>
                                     )
-                                })}
-                            </div>
-                        )}
-                    </CardContent>
-                )}
-            </Card>
-        </TooltipProvider>
-    )
+                                })) : undefined
+    return <TransactionHistoryView isExpanded={isExpanded} filterOptions={filterOptions} filter={filter} setFilter={setFilter} onRefresh={onRefresh} isLoading={isLoading} filteredTransactions={filteredTransactions} onClick2={onClick2} onClick3={onClick3} content3={content3} />
 }
 
 // Hook to manage transaction history (can be expanded to fetch from blockchain/backend)

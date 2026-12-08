@@ -1,8 +1,10 @@
 "use client";
 
 import React, { useCallback, useState, useEffect, useMemo } from 'react';
-import { Square, Info } from 'lucide-react';
+import 'lucide-react'
 import { estimateMessageCost, formatCost, estimateTokens } from '../../../../shared/utils/tokenEstimation';
+import { ChatInputView2 } from './ChatInputView2'
+import { ChatInputView } from './ChatInputView'
 
 interface ChatInputProps {
   inputMessage: string;
@@ -83,79 +85,9 @@ export function ChatInput({
 
   // Show loading state until client-side hydration
   if (!isClient) {
-    return (
-      <div className="p-3 sm:p-4 border-t border-border bg-card">
-        <div className="flex space-x-2 sm:space-x-3 items-end">
-          <div className="flex-1 h-11 bg-muted rounded-xl animate-pulse" />
-          <div className="w-16 sm:w-20 h-11 bg-muted rounded-xl animate-pulse" />
-        </div>
-      </div>
-    );
+    return <ChatInputView2 />
   }
 
-  return (
-    <div className="p-3 sm:p-4 border-t border-border bg-card/50 backdrop-blur-sm">
-      {/* Cost estimation */}
-      {estimatedCost !== null && inputMessage.trim().length > 0 && !isProcessing && (
-        <div className="flex items-center gap-1.5 text-xs text-muted-foreground mb-2 px-1">
-          <Info className="h-3 w-3" />
-          <span>
-            Est. cost: <span className="font-mono font-medium text-foreground">~{formatCost(estimatedCost)} 0G</span>
-            <span className="text-muted-foreground/70 ml-2">({tokenCount} tokens)</span>
-          </span>
-        </div>
-      )}
-      <div className="flex space-x-2 sm:space-x-3 items-end">
-        <textarea
-          value={inputMessage}
-          onChange={handleTextareaChange}
-          onKeyDown={handleKeyDown}
-          placeholder={isProcessing ? "AI is responding..." : (isMobile ? "Type your message..." : "Type your message... (Shift+Enter for new line)")}
-          className="flex-1 px-4 py-3 border border-border rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none overflow-y-auto disabled:bg-muted disabled:text-muted-foreground disabled:cursor-not-allowed bg-background text-foreground transition-all duration-200"
-          style={{ minHeight: '44px', maxHeight: '120px' }}
-          rows={1}
-          disabled={isProcessing && !isStreaming}
-        />
-        <button
-          onClick={handleButtonClick}
-          disabled={!isStreaming && (!inputMessage.trim() || isProcessing)}
-          className={`px-3 sm:px-5 rounded-xl font-medium flex items-center justify-center space-x-1 sm:space-x-2 cursor-pointer transition-all duration-200 text-sm h-11 shadow-md ${
-            isStreaming
-              ? 'bg-destructive hover:bg-destructive/90 text-white'
-              : 'bg-gradient-brand hover:shadow-glow disabled:opacity-50 text-white'
-          }`}
-          title={isStreaming ? "Stop generation" : (isProcessing ? "Loading..." : "Send message")}
-        >
-          {isStreaming ? (
-            <>
-              <Square className="w-4 h-4 fill-current" />
-              <span className="hidden sm:inline">Stop</span>
-            </>
-          ) : isProcessing ? (
-            <>
-              <div className="animate-spin rounded-full h-4 w-4 border-2 border-white border-t-transparent"></div>
-              <span className="hidden sm:inline">Send</span>
-            </>
-          ) : (
-            <>
-              <svg
-                className="w-4 h-4"
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"
-                />
-              </svg>
-              <span className="hidden sm:inline">Send</span>
-            </>
-          )}
-        </button>
-      </div>
-    </div>
-  );
+  const content: (string) | undefined = (estimatedCost !== null && inputMessage.trim().length > 0 && !isProcessing) ? (formatCost(estimatedCost)) : undefined
+  return <ChatInputView estimatedCost={estimatedCost} inputMessage={inputMessage} isProcessing={isProcessing} tokenCount={tokenCount} handleTextareaChange={handleTextareaChange} handleKeyDown={handleKeyDown} isMobile={isMobile} isStreaming={isStreaming} handleButtonClick={handleButtonClick} content={content} />
 }

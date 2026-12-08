@@ -1,5 +1,6 @@
-import { LazyChatPage } from "../../../shared/components/navigation/LazyPages";
+import "../../../shared/components/navigation/LazyPages"
+import { ChatPageWrapperView } from './ChatPageWrapperView'
 
 export default function ChatPageWrapper() {
-  return <LazyChatPage />;
+  return <ChatPageWrapperView />
 }

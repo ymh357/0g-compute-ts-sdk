@@ -19,6 +19,7 @@ import { cn } from '@/lib/utils'
 import { isProviderUnstable } from '@/shared/config/unstableProviders'
 import { formatNumber } from '@/shared/utils/formatNumber'
 import { a0giStringToNeuron } from '@/shared/utils/currency'
+import { CountdownTimerView } from './CountdownTimerView'
 
 // Live countdown component
 function CountdownTimer({ remainSeconds, formatTime }: { remainSeconds: number; formatTime: (s: number) => string }) {
@@ -47,32 +48,8 @@ function CountdownTimer({ remainSeconds, formatTime }: { remainSeconds: number; 
     const isReady = timeLeft <= 0
     const progress = remainSeconds > 0 ? ((remainSeconds - timeLeft) / remainSeconds) * 100 : 100
 
-    return (
-        <div className="space-y-1">
-            <div className="flex items-center gap-2">
-                {isReady ? (
-                    <div className="flex items-center gap-1 text-green-600">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span className="text-xs font-medium">Ready to retrieve</span>
-                    </div>
-                ) : (
-                    <div className="flex items-center gap-1 text-amber-600">
-                        <Clock className="w-3.5 h-3.5" />
-                        <span className="text-xs font-medium">{formatTime(timeLeft)}</span>
-                    </div>
-                )}
-            </div>
-            {/* Progress bar */}
-            <div className="h-1 bg-gray-200 rounded-full overflow-hidden">
-                <div
-                    className={`h-full transition-all duration-1000 ${
-                        isReady ? 'bg-green-500' : 'bg-amber-500'
-                    }`}
-                    style={{ width: `${progress}%` }}
-                />
-            </div>
-        </div>
-    )
+    const content: (string) | undefined = !(isReady) ? (formatTime(timeLeft)) : undefined
+    return <CountdownTimerView isReady={isReady} progress={progress} content={content} />
 }
 
 interface ProviderAccount {

@@ -8,6 +8,7 @@ import {
     getHealthStatusColor,
     getHealthStatusText,
 } from '@/shared/hooks/useProviderHealth'
+import { ProviderSelectorView } from './ProviderSelectorView'
 
 interface ProviderSelectorProps {
     providers: Provider[]
@@ -71,25 +72,8 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
         }
     }
 
-    return (
-        <div className="relative mb-4" ref={dropdownRef}>
-            <button
-                onClick={() => !disabled && setIsDropdownOpen(!isDropdownOpen)}
-                disabled={disabled}
-                className={`w-full p-3 border border-gray-300 rounded-lg text-left flex items-center justify-between ${
-                    disabled
-                        ? 'bg-gray-100 text-gray-400 cursor-not-allowed'
-                        : 'bg-white hover:border-gray-400 focus:outline-none focus:ring-1 focus:ring-purple-500'
-                }`}
-            >
-                <div className="flex-1 min-w-0">
-                    {selectedProvider ? (
-                        <div>
-                            <div className="font-medium text-gray-900 truncate flex items-center gap-1.5">
-                                {selectedProvider.name}
-                                {isLoadingHealth ? (
-                                    <div className="w-2 h-2 rounded-full flex-shrink-0 bg-gray-300 animate-pulse" />
-                                ) : (() => {
+    const onClick2: () => false | void = () => !disabled && setIsDropdownOpen(!isDropdownOpen)
+    const content: (import('react').JSX.Element) | undefined = (selectedProvider) && !(isLoadingHealth) ? ((() => {
                                     const healthInfo =
                                         getHealthInfo(selectedProvider)
                                     return (
@@ -105,82 +89,19 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
                                             }`}
                                         />
                                     )
-                                })()}
-                            </div>
-                            <div className="text-xs text-gray-500 mt-0.5 flex items-center space-x-4">
-                                <span>
-                                    {selectedProvider.model.includes('/')
-                                        ? selectedProvider.model
-                                              .split('/')
-                                              .slice(1)
-                                              .join('/')
-                                        : selectedProvider.model}
-                                </span>
-                                <span className="flex items-center space-x-1">
-                                    <span>🔒</span>
-                                    <span>
-                                        {selectedProvider.verifiability}
-                                    </span>
-                                    {isOfficial0GProvider(
+                                })()) : undefined
+    const condition: (boolean) | undefined = (selectedProvider) ? (isOfficial0GProvider(
                                         selectedProvider.address
-                                    ) && (
-                                        <span className="inline-flex items-center px-1.5 py-0.5 rounded text-[10px] font-semibold bg-purple-100 text-purple-700">
-                                            0G
-                                        </span>
-                                    )}
-                                </span>
-                                {selectedProvider.inputPrice &&
-                                    selectedProvider.outputPrice && (
-                                        <span className="text-green-600 font-medium">
-                                            {formatBalance(
+                                    )) : undefined
+    const content2: (string) | undefined = (selectedProvider) && (selectedProvider.inputPrice &&
+                                    selectedProvider.outputPrice) ? (formatBalance(
                                                 selectedProvider.inputPrice
-                                            )}
-                                            /
-                                            {formatBalance(
+                                            )) : undefined
+    const content3: (string) | undefined = (selectedProvider) && (selectedProvider.inputPrice &&
+                                    selectedProvider.outputPrice) ? (formatBalance(
                                                 selectedProvider.outputPrice
-                                            )}{' '}
-                                            0G per 1M tokens
-                                        </span>
-                                    )}
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="text-gray-500">
-                            Select a provider...
-                        </div>
-                    )}
-                </div>
-
-                <div className="flex items-center ml-2">
-                    {disabled && (
-                        <div className="animate-spin rounded-full h-4 w-4 border-2 border-gray-300 border-t-purple-600 mr-2"></div>
-                    )}
-                    <svg
-                        className={`w-4 h-4 text-gray-400 transition-transform ${
-                            isDropdownOpen ? 'rotate-180' : ''
-                        }`}
-                        fill="none"
-                        stroke="currentColor"
-                        viewBox="0 0 24 24"
-                    >
-                        <path
-                            strokeLinecap="round"
-                            strokeLinejoin="round"
-                            strokeWidth={2}
-                            d="M19 9l-7 7-7-7"
-                        />
-                    </svg>
-                </div>
-            </button>
-
-            {isDropdownOpen && !disabled && (
-                <div className="absolute top-full left-0 right-0 mt-1 bg-white border border-gray-300 rounded-lg shadow-lg z-50 max-h-60 overflow-y-auto">
-                    {providers.length === 0 ? (
-                        <div className="p-4 text-center text-gray-500">
-                            No providers available
-                        </div>
-                    ) : (
-                        providers.map((provider) => {
+                                            )) : undefined
+    const content4: (import('react').JSX.Element[]) | undefined = (isDropdownOpen && !disabled) && !(providers.length === 0) ? (providers.map((provider) => {
                             const healthInfo = getHealthInfo(provider)
                             return (
                                 <button
@@ -260,10 +181,6 @@ export const ProviderSelector: React.FC<ProviderSelectorProps> = ({
                                     </div>
                                 </button>
                             )
-                        })
-                    )}
-                </div>
-            )}
-        </div>
-    )
+                        })) : undefined
+    return <ProviderSelectorView dropdownRef={dropdownRef} disabled={disabled} selectedProvider={selectedProvider} isLoadingHealth={isLoadingHealth} isDropdownOpen={isDropdownOpen} providers={providers} onClick2={onClick2} content={content} condition={condition} content2={content2} content3={content3} content4={content4} />
 }
