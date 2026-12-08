@@ -3,7 +3,10 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import { NavigationProvider, useNavigation } from "../navigation/OptimizedNavigation";
-import SimpleLoader from "../ui/SimpleLoader";
+import "../ui/SimpleLoader"
+import { MainContentAreaView2 } from './MainContentAreaView2'
+import { MainContentAreaView } from './MainContentAreaView'
+import { LayoutContentView } from './LayoutContentView'
 
 interface LayoutContentProps {
   children: React.ReactNode;
@@ -16,22 +19,10 @@ const MainContentArea: React.FC<{ children: React.ReactNode; isHomePage: boolean
   const { isNavigating, targetRoute } = useNavigation();
 
   if (isNavigating) {
-    return (
-      <div className="p-4">
-        <SimpleLoader message={`Loading ${targetRoute || 'page'}...`} />
-      </div>
-    );
+    return <MainContentAreaView2 targetRoute={targetRoute} />
   }
 
-  return (
-    <div>
-      {isHomePage ? (
-        <div className="container mx-auto px-4 py-8">{children}</div>
-      ) : (
-        children
-      )}
-    </div>
-  );
+  return <MainContentAreaView isHomePage={isHomePage} viewChildren={children} />
 });
 
 MainContentArea.displayName = 'MainContentArea';
@@ -40,11 +31,5 @@ export const LayoutContent: React.FC<LayoutContentProps> = ({ children }) => {
   const pathname = usePathname();
   const isHomePage = pathname === "/";
 
-  return (
-    <NavigationProvider>
-      <MainContentArea isHomePage={isHomePage}>
-        {children}
-      </MainContentArea>
-    </NavigationProvider>
-  );
+  return <LayoutContentView MainContentArea={MainContentArea} isHomePage={isHomePage} viewChildren={children} />
 };

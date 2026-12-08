@@ -9,6 +9,7 @@ import {
   TooltipTrigger,
 } from '@/components/ui/tooltip'
 import { formatNumber } from '@/shared/utils/formatNumber'
+import { BalanceWidgetMiniView } from './BalanceWidgetMiniView'
 
 interface BalanceWidgetProps {
   totalBalance: string | number
@@ -305,23 +306,6 @@ export function BalanceWidgetMini({
     danger: 'bg-red-500 hover:bg-red-600',
   }
 
-  return (
-    <div className="flex items-center gap-1.5">
-      <div className={`flex items-center gap-1.5 px-2 py-1 rounded-md text-xs border ${variantStyles[variant]}`}>
-        <Wallet className="w-3.5 h-3.5" />
-        <span className="font-medium">
-          {isLoading ? '...' : formatNumber(balance)} 0G
-        </span>
-      </div>
-      {onAddFunds && (
-        <button
-          onClick={onAddFunds}
-          className={`p-1.5 rounded-md text-white transition-colors ${buttonStyles[variant]}`}
-          title="Add Funds"
-        >
-          <Plus className="w-3.5 h-3.5" />
-        </button>
-      )}
-    </div>
-  )
+  const content: string = isLoading ? '...' : formatNumber(balance)
+  return <BalanceWidgetMiniView variantStyles={variantStyles} variant={variant} onAddFunds={onAddFunds} buttonStyles={buttonStyles} content={content} />
 }

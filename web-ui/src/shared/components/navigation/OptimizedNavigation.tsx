@@ -26,19 +26,12 @@ export const OptimizedLink: React.FC<OptimizedLinkProps> = ({
     // Let native browser navigation handle it
   };
 
-  return (
-    <a
-      href={href}
-      className={className}
-      onClick={handleClick}
-    >
-      {children}
-    </a>
-  );
+  return <OptimizedLinkView href={href} className={className} handleClick={handleClick} viewChildren={children} />
 };
 
 // Navigation loading context
 import { createContext, useContext, useRef, useMemo } from "react";
+import { OptimizedLinkView } from './OptimizedLinkView'
 
 interface NavigationState {
   isNavigating: boolean;

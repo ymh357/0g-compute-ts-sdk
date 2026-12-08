@@ -2,8 +2,8 @@
 
 import React, { useState, useCallback, memo, useRef, useEffect } from "react";
 import ReactMarkdown from "react-markdown";
-import { Prism as SyntaxHighlighter } from "react-syntax-highlighter";
-import { oneDark } from "react-syntax-highlighter/dist/esm/styles/prism";
+import "react-syntax-highlighter"
+import "react-syntax-highlighter/dist/esm/styles/prism"
 import { Copy, Check, User, Bot, ShieldCheck, ShieldAlert, Shield, Clock, Pencil, RefreshCw, X, Send } from "lucide-react";
 import { copyToClipboard } from "@/lib/utils";
 import {
@@ -13,6 +13,10 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
+import { CodeBlockView2 } from './CodeBlockView2'
+import { CodeBlockView } from './CodeBlockView'
+import { AvatarView2 } from './AvatarView2'
+import { AvatarView } from './AvatarView'
 
 interface Message {
   role: "system" | "user" | "assistant";
@@ -58,72 +62,18 @@ function CodeBlock({
   }, [codeContent]);
 
   if (inline) {
-    return (
-      <code className="bg-secondary text-primary px-1.5 py-0.5 rounded text-xs font-mono">
-        {children}
-      </code>
-    );
+    return <CodeBlockView2 viewChildren={children} />
   }
 
-  return (
-    <div className="relative group my-3 max-w-full">
-      <div className="absolute top-0 right-0 flex items-center gap-2 px-2 py-1 rounded-bl-md rounded-tr-md bg-gray-800 text-gray-400 text-xs z-10">
-        {language && <span className="uppercase font-medium">{language}</span>}
-        <button
-          onClick={handleCopy}
-          className="p-1 hover:bg-gray-700 rounded transition-colors"
-          title={copied ? "Copied!" : "Copy code"}
-        >
-          {copied ? (
-            <Check className="w-3.5 h-3.5 text-green-400" />
-          ) : (
-            <Copy className="w-3.5 h-3.5" />
-          )}
-        </button>
-      </div>
-      <SyntaxHighlighter
-        style={oneDark}
-        language={language || "text"}
-        PreTag="div"
-        wrapLongLines={true}
-        customStyle={{
-          margin: 0,
-          borderRadius: "0.375rem",
-          padding: "1rem",
-          paddingTop: "2rem",
-          fontSize: "0.75rem",
-          overflowX: "auto",
-          whiteSpace: "pre-wrap",
-          wordBreak: "break-all",
-        }}
-        codeTagProps={{
-          style: {
-            fontFamily: "ui-monospace, SFMono-Regular, 'SF Mono', Menlo, Monaco, Consolas, monospace",
-            whiteSpace: "pre-wrap",
-            wordBreak: "break-all",
-          },
-        }}
-      >
-        {codeContent}
-      </SyntaxHighlighter>
-    </div>
-  );
+  return <CodeBlockView language={language} handleCopy={handleCopy} copied={copied} codeContent={codeContent} />
 }
 
 // Avatar component
 function Avatar({ role }: { role: "user" | "assistant" }) {
   if (role === "user") {
-    return (
-      <div className="flex-shrink-0 w-8 h-8 rounded-full bg-secondary flex items-center justify-center border border-border">
-        <User className="w-4 h-4 text-primary" />
-      </div>
-    );
+    return <AvatarView2 />
   }
-  return (
-    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-gradient-brand flex items-center justify-center shadow-glow">
-      <Bot className="w-4 h-4 text-white" />
-    </div>
-  );
+  return <AvatarView />
 }
 
 // Memoized message item component

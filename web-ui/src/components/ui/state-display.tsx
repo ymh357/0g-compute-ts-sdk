@@ -1,5 +1,6 @@
-import * as React from 'react'
-import { cn } from '@/lib/utils'
+import 'react'
+import type * as React from 'react'
+import '@/lib/utils'
 import {
     AlertTriangle,
     Loader2,
@@ -7,7 +8,9 @@ import {
     ServerOff,
     type LucideIcon,
 } from 'lucide-react'
-import { Card, CardContent } from './card'
+import './card'
+import { StateDisplayView } from './StateDisplayView'
+import { NoticeBarView } from './NoticeBarView'
 
 type StateType = 'loading' | 'error' | 'empty' | 'wallet-disconnected' | 'custom'
 
@@ -64,24 +67,7 @@ export function StateDisplay({
     const displayDescription = description || config?.description || ''
     const iconClassName = config?.iconClassName || 'text-gray-500'
 
-    return (
-        <Card className={cn('w-full', className)}>
-            <CardContent className="p-8 text-center">
-                <div className="flex items-center justify-center mb-6">
-                    <div className="w-16 h-16 bg-purple-50 rounded-full flex items-center justify-center border border-purple-200">
-                        <Icon className={cn('w-8 h-8', iconClassName)} />
-                    </div>
-                </div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-2">
-                    {displayTitle}
-                </h3>
-                {displayDescription && (
-                    <p className="text-gray-600">{displayDescription}</p>
-                )}
-                {children}
-            </CardContent>
-        </Card>
-    )
+    return <StateDisplayView className={className} Icon={Icon} iconClassName={iconClassName} displayTitle={displayTitle} displayDescription={displayDescription} viewChildren={children} />
 }
 
 interface NoticeBarProps {
@@ -120,27 +106,5 @@ export function NoticeBar({
 
     const styles = variantStyles[variant]
 
-    return (
-        <div
-            className={cn(
-                'rounded-xl border p-4 mb-6',
-                styles.container,
-                className
-            )}
-        >
-            <div className="flex items-start">
-                <AlertTriangle
-                    className={cn('w-5 h-5 mr-3 mt-0.5 flex-shrink-0', styles.icon)}
-                />
-                <div className="flex-1 min-w-0">
-                    <h3 className={cn('text-sm font-medium', styles.title)}>
-                        {title}
-                    </h3>
-                    <p className={cn('text-sm mt-1', styles.description)}>
-                        {description}
-                    </p>
-                </div>
-            </div>
-        </div>
-    )
+    return <NoticeBarView styles={styles} className={className} title={title} description={description} />
 }

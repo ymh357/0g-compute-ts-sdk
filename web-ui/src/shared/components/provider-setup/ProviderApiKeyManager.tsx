@@ -1,6 +1,6 @@
 "use client"
 
-import * as React from "react"
+import "react"
 import { useState, useEffect } from "react"
 import { useAccount } from "wagmi"
 import { useBrokerOperations } from "@/shared/hooks/useBrokerOperations"
@@ -14,16 +14,10 @@ import {
   unsetChatApiKey,
   type StoredApiKey
 } from "@/shared/utils/apiKeyStorage"
-import { Button } from "@/components/ui/button"
-import { Input } from "@/components/ui/input"
-import { Alert, AlertDescription } from "@/components/ui/alert"
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+import "@/components/ui/button"
+import "@/components/ui/input"
+import "@/components/ui/alert"
+import "@/components/ui/select"
 import {
   Loader2,
   Key,
@@ -34,6 +28,7 @@ import {
   EyeOff,
   Trash2,
 } from "lucide-react"
+import { ProviderApiKeyManagerView } from './ProviderApiKeyManagerView'
 
 interface ProviderApiKeyManagerProps {
   /** Provider address */
@@ -433,137 +428,10 @@ export function ProviderApiKeyManager({
     ? existingKeys.filter((key) => key.apiKey !== generatedKey)
     : existingKeys
 
-  return (
-    <div className="space-y-3">
-      {/* Newly Generated Key - always visible, independent of Hide/Show */}
-      {newlyGeneratedKeyData && (
-        <div className="space-y-2">
-          {renderKey(newlyGeneratedKeyData, true)}
-        </div>
-      )}
-
-      {/* Existing Keys Section (excludes newly generated key) */}
-      {olderKeys.length > 0 && (
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-gray-700">
-              Existing API Keys ({olderKeys.length})
-            </p>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={() => setShowExistingKeys(!showExistingKeys)}
-              className="h-6 text-xs"
-            >
-              {showExistingKeys ? "Hide" : "Show"}
-            </Button>
-          </div>
-
-          {showExistingKeys && (
-            <div className="max-h-[300px] overflow-y-auto space-y-0.5 pr-1 scrollbar-thin">
-              {olderKeys.map((key) => renderKey(key, false))}
-            </div>
-          )}
-        </div>
-      )}
-
-      {/* Generate New Key Section */}
-      <div className="space-y-2">
-        {!showGenerateForm && (
-          <Button
-            onClick={() => setShowGenerateForm(true)}
-            variant={existingKeys.length > 0 ? "outline" : variant}
-            size={size}
-            className="w-full"
-          >
-            <Key className="h-4 w-4 mr-2" />
-            {existingKeys.length > 0 ? "Generate New Key" : "Generate API Key"}
-          </Button>
-        )}
-
-        {showGenerateForm && (
-          <>
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-gray-700">
-                API Key Name (Optional)
-              </label>
-              <Input
-                type="text"
-                placeholder="e.g., Production Key"
-                value={keyLabel}
-                onChange={(e) => setKeyLabel(e.target.value)}
-                className="text-sm"
-                maxLength={50}
-              />
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs font-medium text-gray-700">
-                Expiration Duration
-              </label>
-              <Select value={expiresIn} onValueChange={setExpiresIn}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="never">Never</SelectItem>
-                  <SelectItem value="1h">1 Hour</SelectItem>
-                  <SelectItem value="24h">24 Hours</SelectItem>
-                  <SelectItem value="7d">7 Days</SelectItem>
-                  <SelectItem value="30d">30 Days</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="flex gap-2">
-              <Button
-                onClick={handleGenerate}
-                disabled={isGenerating}
-                variant={variant}
-                size={size}
-                className="flex-1"
-              >
-                {isGenerating ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                    Generating...
-                  </>
-                ) : (
-                  <>
-                    <Key className="h-4 w-4 mr-2" />
-                    Generate
-                  </>
-                )}
-              </Button>
-              <Button
-                onClick={() => setShowGenerateForm(false)}
-                variant="outline"
-                size={size}
-              >
-                Cancel
-              </Button>
-            </div>
-
-            {/* Prerequisites Notice */}
-            <Alert className="bg-amber-50 border-amber-200">
-              <AlertCircle className="h-4 w-4 text-amber-500" />
-              <AlertDescription className="text-xs text-amber-800">
-                Prerequisites: Main account must exist and sub-account must have balance
-              </AlertDescription>
-            </Alert>
-          </>
-        )}
-      </div>
-
-      {/* Error Display */}
-      {error && (
-        <Alert className="bg-red-50 border-red-200">
-          <AlertCircle className="h-4 w-4 text-red-600" />
-          <AlertDescription className="text-xs text-red-800">
-            {error}
-          </AlertDescription>
-        </Alert>
-      )}
-    </div>
-  )
+  const content: (import('react').JSX.Element) | undefined = (newlyGeneratedKeyData) ? (renderKey(newlyGeneratedKeyData, true)) : undefined
+  const onClick2: (() => void) | undefined = (olderKeys.length > 0) ? (() => setShowExistingKeys(!showExistingKeys)) : undefined
+  const content2: (import('react').JSX.Element[]) | undefined = (olderKeys.length > 0) && (showExistingKeys) ? (olderKeys.map((key) => renderKey(key, false))) : undefined
+  const onClick3: (() => void) | undefined = (!showGenerateForm) ? (() => setShowGenerateForm(true)) : undefined
+  const onClick4: (() => void) | undefined = (showGenerateForm) ? (() => setShowGenerateForm(false)) : undefined
+  return <ProviderApiKeyManagerView newlyGeneratedKeyData={newlyGeneratedKeyData} olderKeys={olderKeys} showExistingKeys={showExistingKeys} showGenerateForm={showGenerateForm} existingKeys={existingKeys} variant={variant} size={size} keyLabel={keyLabel} setKeyLabel={setKeyLabel} expiresIn={expiresIn} setExpiresIn={setExpiresIn} handleGenerate={handleGenerate} isGenerating={isGenerating} error={error} content={content} onClick2={onClick2} content2={content2} onClick3={onClick3} onClick4={onClick4} />
 }

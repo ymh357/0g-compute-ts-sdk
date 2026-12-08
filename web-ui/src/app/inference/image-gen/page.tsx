@@ -1,6 +1,6 @@
 'use client'
 
-import * as React from 'react'
+import 'react'
 import { useState, useCallback, useEffect, Suspense } from 'react'
 import { useAccount } from 'wagmi'
 import { useBroker } from '@/shared/providers/BrokerProvider'
@@ -21,6 +21,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { Loader2, Download, Image as ImageIcon, Sparkles, Plus, History, Trash2, X } from 'lucide-react'
 import { TopUpModal } from '../chat/components/TopUpModal'
 import { formatNumber } from '@/shared/utils/formatNumber'
+import { ImageGenPageView } from './ImageGenPageView'
 
 function ImageGenContent() {
     const { isConnected } = useAccount()
@@ -399,13 +400,5 @@ function ImageGenContent() {
 }
 
 export default function ImageGenPage() {
-    return (
-        <Suspense fallback={
-            <div className="w-full flex items-center justify-center p-8">
-                <Loader2 className="h-8 w-8 animate-spin text-primary" />
-            </div>
-        }>
-            <ImageGenContent />
-        </Suspense>
-    )
+    return <ImageGenPageView ImageGenContent={ImageGenContent} />
 }
